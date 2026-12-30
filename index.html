@@ -25,6 +25,7 @@
             cairo: ['Cairo', 'sans-serif'],
           },
           colors: {
+            slateDeep: '#0F172A',
             slateDark: '#1F2937',
             slateMid: '#334155',
             amberMain: '#F59E0B',
@@ -37,12 +38,15 @@
   </script>
 
   <style>
-    body {
+    html, body {
       font-family: 'Cairo', sans-serif;
       background-color: #F8FAFC;
       color: #1F2937;
-      padding-bottom: 84px;
       overflow-x: hidden;
+      max-width: 100%;
+    }
+    body {
+      padding-bottom: 84px;
     }
     @media (min-width: 768px) {
       body { padding-bottom: 0; }
@@ -66,7 +70,7 @@
         transform: scale(1);
       }
       50% {
-        box-shadow: 0 0 0 14px rgba(245, 158, 11, 0), 0 16px 36px -4px rgba(245, 158, 11, 0.7);
+        box-shadow: 0 0 0 14px rgba(245, 158, 11, 0), 0 16px 38px -4px rgba(245, 158, 11, 0.75);
         transform: scale(1.025);
       }
     }
@@ -95,21 +99,20 @@
     /* ==================== أنيميشن الفقاقيع الطافية ==================== */
     @keyframes bubbleRise {
       0% {
-        transform: translate3d(0, 20px, 0) scale(0.7);
+        transform: translate3d(0, 16px, 0) scale(0.7);
         opacity: 0;
       }
       20% { opacity: 0.75; }
       80% { opacity: 0.65; }
       100% {
-        transform: translate3d(var(--drift, 18px), -260px, 0) scale(1.15);
+        transform: translate3d(var(--drift, 16px), -200px, 0) scale(1.15);
         opacity: 0;
       }
     }
     .soap-bubble {
       position: absolute;
-      bottom: 0;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(147,197,253,0.35) 55%, rgba(255,255,255,0.1));
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.92), rgba(147,197,253,0.35) 55%, rgba(255,255,255,0.08));
       border: 1px solid rgba(255,255,255,0.55);
       box-shadow: inset 0 0 8px rgba(255,255,255,0.45);
       animation: bubbleRise var(--dur, 6s) linear infinite;
@@ -118,30 +121,151 @@
       will-change: transform, opacity;
     }
 
-    /* ==================== أنيميشن الغسالة (حلة بتلف) ==================== */
+    /* ==================== أنيميشن المدار خلف الرقم الرئيسي ==================== */
+    @keyframes orbitClockwise {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbitCounter {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes keepUprightCW {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(-360deg); }
+    }
+    @keyframes keepUprightCCW {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes miniFrostSparkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes amberHaloPulse {
+      0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.92); }
+      50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    .phone-orbit-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4.25rem 0.5rem;
+      width: 100%;
+    }
+    @media (min-width: 640px) {
+      .phone-orbit-wrapper {
+        padding: 5.5rem 1rem;
+      }
+    }
+    .phone-amber-halo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 240px;
+      height: 150px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.58) 0%, rgba(245, 158, 11, 0.14) 55%, rgba(245, 158, 11, 0) 75%);
+      filter: blur(18px);
+      pointer-events: none;
+      z-index: 0;
+      animation: amberHaloPulse 2.8s ease-in-out infinite;
+    }
+    .phone-orbit-stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 290px;
+      height: 290px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.95;
+    }
+    @media (min-width: 640px) {
+      .phone-orbit-stage {
+        width: 400px;
+        height: 400px;
+      }
+      .phone-amber-halo {
+        width: 350px;
+        height: 185px;
+      }
+    }
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(245, 158, 11, 0.4);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.08), inset 0 0 24px rgba(56, 189, 248, 0.08);
+      will-change: transform;
+    }
+    .orbit-ring-outer {
+      width: 100%;
+      height: 100%;
+      animation: orbitCounter 26s linear infinite;
+    }
+    .orbit-ring-inner {
+      width: 72%;
+      height: 72%;
+      border-color: rgba(125, 211, 252, 0.45);
+      animation: orbitClockwise 18s linear infinite;
+    }
+    .orbit-item {
+      position: absolute;
+      width: 40px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(56, 189, 248, 0.25);
+      will-change: transform;
+    }
+    @media (min-width: 640px) {
+      .orbit-item {
+        width: 48px;
+        height: 54px;
+      }
+    }
+    .orbit-item-outer {
+      animation: keepUprightCCW 26s linear infinite;
+    }
+    .orbit-item-inner {
+      animation: keepUprightCW 18s linear infinite;
+    }
+    .mini-drum-spin {
+      transform-origin: 20px 28px;
+      animation: spinDrum 2s linear infinite;
+    }
+    .mini-frost-dot {
+      animation: miniFrostSparkle 1.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* ==================== أنيميشن كروت الأجهزة التفاعلية ==================== */
     @keyframes spinDrum {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
     .drum-spin {
-      transform-origin: 50% 50%;
+      transform-origin: 50px 68px;
       animation: spinDrum 2.4s linear infinite;
     }
     .appliance-card:hover .drum-spin {
-      animation-duration: 0.9s;
+      animation-duration: 0.85s;
     }
 
-    /* ==================== أنيميشن الثلاجة (ثلج متساقط وضباب) ==================== */
     @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -6px, 0) rotate(0deg);
-        opacity: 0;
-      }
+      0% { transform: translate3d(0, -6px, 0) rotate(0deg); opacity: 0; }
       25% { opacity: 1; }
-      100% {
-        transform: translate3d(var(--sx, 8px), 44px, 0) rotate(180deg);
-        opacity: 0;
-      }
+      100% { transform: translate3d(var(--sx, 8px), 44px, 0) rotate(180deg); opacity: 0; }
     }
     .snowflake {
       animation: snowFall var(--sdur, 2.8s) linear infinite;
@@ -151,39 +275,37 @@
 
     @keyframes mistPulse {
       0%, 100% { opacity: 0.25; transform: scaleY(0.95); }
-      50% { opacity: 0.65; transform: scaleY(1.1); }
+      50% { opacity: 0.65; transform: scaleY(1.12); }
     }
     .cold-mist {
       animation: mistPulse 3s ease-in-out infinite;
     }
 
-    /* ==================== أنيميشن الديب فريزر ==================== */
     @keyframes frostGlow {
-      0%, 100% { box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
-      50% { box-shadow: 0 0 22px rgba(56, 189, 248, 0.65); }
+      0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+      50% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.65); }
     }
     .freezer-glow {
       animation: frostGlow 2.6s ease-in-out infinite;
     }
 
-    /* ==================== أنيميشن غسالة الأطباق ==================== */
     @keyframes sprayJet {
-      0%, 100% { opacity: 0.3; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.15); }
+      0%, 100% { opacity: 0.3; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
     }
     .water-jet {
       animation: sprayJet 1.3s ease-in-out infinite;
-      transform-origin: center;
+      transform-origin: 50px 68px;
     }
 
-    /* ==================== أنيميشن الميكروويف ==================== */
     @keyframes microwaveGlow {
       0%, 100% { fill-opacity: 0.55; }
-      50% { fill-opacity: 0.9; }
+      50% { fill-opacity: 0.92; }
     }
     .mw-warm {
       animation: microwaveGlow 1.8s ease-in-out infinite;
     }
+
     @keyframes plateSlide {
       0%, 100% { transform: translateX(-6px); }
       50% { transform: translateX(6px); }
@@ -192,38 +314,51 @@
       animation: plateSlide 2.6s ease-in-out infinite;
     }
 
-    /* كروت الأجهزة التفاعلية */
     .appliance-card {
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .appliance-card:hover {
       transform: translateY(-4px);
       border-color: #F59E0B;
-      box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Accordion */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease-out;
+    }
+    .accordion-item.open .accordion-content {
+      max-height: 260px;
+    }
+    .accordion-item.open .accordion-icon {
+      transform: rotate(180deg);
     }
   </style>
 </head>
 <body class="bg-bgLight text-slateDark antialiased">
 
-  <!-- ==================== الشريط العلوي (Sticky Navbar) ==================== -->
-  <header class="sticky top-0 z-40 bg-slateDark/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700/60">
+  <!-- ==================== 1. الشريط العلوي (Sticky Navbar) ==================== -->
+  <header class="sticky top-0 z-40 bg-slateDeep/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 md:h-20 gap-3">
 
         <!-- اللوجو واسم المركز -->
-        <a href="#home" class="flex items-center gap-3 shrink-0 group">
-          <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-amberMain to-amberDark flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition">
-            <i class="fa-solid fa-screwdriver-wrench text-slateDark text-lg md:text-xl"></i>
+        <a href="#home" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amberMain to-amberDark flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition">
+            <i class="fa-solid fa-screwdriver-wrench text-slateDeep text-lg"></i>
           </div>
           <div class="leading-tight">
-            <div class="font-extrabold text-sm sm:text-base md:text-lg text-white">الدولية لخدمة عملاء الصيانة</div>
-            <div class="text-[11px] text-amber-300 font-medium">مركز صيانة مستقل • 24 ساعة</div>
+            <div class="font-extrabold text-sm sm:text-base text-white whitespace-nowrap">الدولية لخدمة عملاء الصيانة</div>
+            <div class="text-[11px] text-amber-300 font-semibold">مركز صيانة مستقل • 24 ساعة</div>
           </div>
         </a>
 
         <!-- روابط التنقل لسطح المكتب -->
-        <nav class="hidden xl:flex items-center gap-4 text-sm font-semibold text-slate-200">
+        <nav class="hidden xl:flex items-center gap-3.5 text-xs font-bold text-slate-200 whitespace-nowrap">
           <a href="#home" class="hover:text-amberMain transition">الرئيسية</a>
+          <a href="#appliances" class="hover:text-amberMain transition">الأجهزة</a>
           <a href="#sections" class="hover:text-amberMain transition">الأقسام</a>
           <a href="#brands" class="hover:text-amberMain transition">البراندات</a>
           <a href="#encyclopedia" class="hover:text-amberMain transition">موسوعة الأعطال</a>
@@ -235,289 +370,209 @@
         </nav>
 
         <!-- أزرار الاتصال والواتساب + زر المنيو للموبايل -->
-        <div class="flex items-center gap-2">
-          <a href="tel:01035604477" class="hidden sm:inline-flex items-center gap-2 bg-amberMain hover:bg-amberDark text-slateDark font-extrabold px-3.5 py-2 rounded-xl text-sm shadow transition">
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="tel:01035604477" class="hidden sm:inline-flex items-center gap-2 bg-amberMain hover:bg-amberDark text-slateDeep font-extrabold px-3.5 py-2 rounded-xl text-xs md:text-sm shadow transition">
             <i class="fa-solid fa-phone-volume"></i>
             <span dir="ltr">01035604477</span>
           </a>
-          <a id="nav-wa-btn" href="#contact" target="_blank" rel="noopener" class="hidden md:inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-sm shadow transition">
-            <i class="fa-brands fa-whatsapp text-base"></i>
-            <span>واتساب</span>
+          <a id="nav-wa-btn" href="#contact" target="_blank" rel="noopener" aria-label="واتساب" class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow transition">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
           </a>
-          <button id="mobile-menu-btn" type="button" aria-label="فتح القائمة" class="xl:hidden p-2.5 rounded-xl bg-slateMid hover:bg-slate-600 text-white transition">
-            <i class="fa-solid fa-bars text-lg" id="mobile-menu-icon"></i>
+          <button id="mobile-menu-btn" type="button" aria-label="فتح القائمة" class="xl:hidden w-9 h-9 md:w-10 md:h-10 rounded-xl bg-slateMid hover:bg-slate-600 text-white flex items-center justify-center transition">
+            <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
           </button>
         </div>
+
       </div>
     </div>
 
     <!-- قائمة الموبايل المنسدلة -->
-    <div id="mobile-menu" class="hidden xl:hidden bg-slateDark border-t border-slate-700 px-4 pt-3 pb-5 space-y-2 text-sm font-semibold">
-      <a href="#home" class="block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100 mobile-link">الرئيسية</a>
-      <a href="#sections" class="block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100 mobile-link">الأقسام</a>
-      <a href="#brands" class="block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100 mobile-link">البراندات (30 ماركة)</a>
-      <a href="#encyclopedia" class="block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100 mobile-link">موسوعة الأعطال</a>
-      <a href="#guides" class="block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100 mobile-link">أدلة ونصائح</a>
-      <button type="button" onclick="openPolicyModal('about'); closeMobileMenu();" class="w-full text-right block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100">من نحن</button>
-      <a href="#contact" class="block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100 mobile-link">اتصل بنا</a>
-      <button type="button" onclick="openPolicyModal('warranty'); closeMobileMenu();" class="w-full text-right block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100">شروط الضمان</button>
-      <button type="button" onclick="openPolicyModal('privacy'); closeMobileMenu();" class="w-full text-right block px-3 py-2.5 rounded-lg hover:bg-slateMid text-slate-100">سياسة الخصوصية</button>
-      <div class="pt-2 grid grid-cols-2 gap-2">
-        <a href="tel:01035604477" class="flex items-center justify-center gap-2 bg-amberMain text-slateDark font-extrabold py-2.5 rounded-xl">
-          <i class="fa-solid fa-phone"></i> اتصال مباشر
-        </a>
-        <a id="mob-menu-wa-btn" href="#contact" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 bg-emerald-600 text-white font-bold py-2.5 rounded-xl">
-          <i class="fa-brands fa-whatsapp"></i> واتساب
-        </a>
+    <div id="mobile-menu" class="hidden xl:hidden bg-slateDark border-t border-slate-700 px-4 py-4 shadow-2xl">
+      <div class="grid grid-cols-2 gap-2 text-sm font-bold text-slate-200">
+        <a href="#home" class="mobile-link px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">الرئيسية</a>
+        <a href="#appliances" class="mobile-link px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">الأجهزة</a>
+        <a href="#sections" class="mobile-link px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">الأقسام</a>
+        <a href="#brands" class="mobile-link px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">البراندات</a>
+        <a href="#encyclopedia" class="mobile-link px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">موسوعة الأعطال</a>
+        <a href="#guides" class="mobile-link px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">أدلة ونصائح</a>
+        <button type="button" onclick="openPolicyModal('about'); closeMobileMenu();" class="text-right px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">من نحن</button>
+        <a href="#contact" class="mobile-link px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">اتصل بنا</a>
+        <button type="button" onclick="openPolicyModal('warranty'); closeMobileMenu();" class="text-right px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">شروط الضمان</button>
+        <button type="button" onclick="openPolicyModal('privacy'); closeMobileMenu();" class="text-right px-3 py-2.5 rounded-xl bg-slateMid/60 hover:bg-amberMain hover:text-slateDeep transition">سياسة الخصوصية</button>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-700 flex gap-2">
+        <a href="tel:01035604477" class="flex-1 text-center bg-amberMain text-slateDeep font-extrabold py-2.5 rounded-xl text-sm">اتصال: 01035604477</a>
+        <a id="mob-menu-wa-btn" href="#contact" target="_blank" rel="noopener" class="flex-1 text-center bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm">واتساب</a>
       </div>
     </div>
   </header>
 
-  <!-- ==================== قسم البداية (Hero Section) مع الأنيميشن والرقم العملاق ==================== -->
-  <section id="home" class="relative bg-gradient-to-bl from-slateDark via-slateMid to-slate-900 text-white overflow-hidden">
-    <!-- خلفية زخرفية -->
-    <div class="absolute inset-0 opacity-15 pointer-events-none">
-      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-amberMain blur-3xl"></div>
-      <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-sky-500/40 blur-3xl"></div>
+  <!-- ==================== 2. القسم الأول (Hero Section + Orbit Animation) ==================== -->
+  <section id="home" class="relative overflow-hidden bg-gradient-to-br from-slateDeep via-slateDark to-slateMid text-white pt-10 pb-16 md:pt-14 md:pb-24">
+    <!-- خلفية جمالية ناعمة -->
+    <div class="absolute inset-0 pointer-events-none opacity-25">
+      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amberMain blur-3xl"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-sky-500 blur-3xl"></div>
     </div>
 
-    <!-- حاوية الفقاقيع الصاعدة بجانب الأجهزة -->
-    <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-      <span class="soap-bubble w-5 h-5" style="left:6%; --dur:6.2s; --delay:0s; --drift:20px;"></span>
-      <span class="soap-bubble w-8 h-8" style="left:14%; --dur:7.5s; --delay:1.2s; --drift:-18px;"></span>
-      <span class="soap-bubble w-4 h-4" style="left:28%; --dur:5.4s; --delay:2.1s; --drift:14px;"></span>
-      <span class="soap-bubble w-10 h-10" style="left:45%; --dur:8.6s; --delay:0.8s; --drift:24px;"></span>
-      <span class="soap-bubble w-6 h-6" style="left:62%; --dur:6.8s; --delay:1.7s; --drift:-22px;"></span>
-      <span class="soap-bubble w-7 h-7" style="left:78%; --dur:7.2s; --delay:0.4s; --drift:16px;"></span>
-      <span class="soap-bubble w-5 h-5" style="left:89%; --dur:5.8s; --delay:2.5s; --drift:-15px;"></span>
-      <span class="soap-bubble w-9 h-9" style="left:94%; --dur:8.2s; --delay:1.5s; --drift:-26px;"></span>
-    </div>
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-
-        <!-- العمود الأيمن: العنوان، إخلاء المسؤولية، والرقم العملاق المتحرك -->
-        <div class="lg:col-span-6 space-y-5">
-          <!-- شارة الكلمة المفتاحية (?kw=...) -->
-          <div id="kw-badge" class="hidden inline-flex items-center gap-2 bg-amberMain/20 border border-amberMain/50 text-amber-300 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <span id="kw-text">خدمة صيانة منزلية متكاملة</span>
-          </div>
-
-          <!-- إخلاء مسؤولية واضح في الهيرو -->
-          <div class="inline-flex items-start gap-2.5 bg-white/10 border border-amber-400/40 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-100 leading-relaxed">
-            <i class="fa-solid fa-circle-info text-amberMain mt-0.5 shrink-0"></i>
-            <span><strong>تنويه هام:</strong> الدولية لخدمة عملاء الصيانة مركز صيانة مستقل وليس وكيلاً أو الشركة المصنعة لهذه الأجهزة.</span>
-          </div>
-
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-white">
-            صيانة الأجهزة المنزلية <span class="text-amberMain">في بيتك</span>
-          </h1>
-
-          <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
-            الفني لا يبدأ الإصلاح قبل موافقتك. تعرف سبب العطل والتكلفة أولاً، ثم تقرر. نخدم جميع محافظات مصر على مدار 24 ساعة.
-          </p>
-
-          <!-- الرقم العملاق المتحرك (Giant Animated Phone Number) -->
-          <div class="pt-1 space-y-3">
-            <a href="tel:01035604477" class="giant-phone-btn w-full sm:w-auto inline-flex items-center justify-center gap-4 bg-gradient-to-l from-amberMain via-amber-400 to-amberDark text-slateDark px-7 sm:px-9 py-4 sm:py-5 rounded-3xl border-2 border-amber-200 transition">
-              <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slateDark text-amberMain flex items-center justify-center shrink-0 phone-wiggle shadow-inner">
-                <i class="fa-solid fa-phone-volume text-2xl sm:text-3xl"></i>
-              </span>
-              <span class="text-right leading-none">
-                <span class="block text-xs sm:text-sm font-extrabold text-slate-900 mb-1">اتصل الآن (24 ساعة)</span>
-                <span class="block text-3xl sm:text-4xl md:text-[2.6rem] font-black tracking-wider text-slateDark" dir="ltr">01035604477</span>
-              </span>
-            </a>
-
-            <div class="flex flex-wrap gap-3">
-              <a id="hero-wa-btn" href="#contact" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-2xl text-sm sm:text-base shadow-lg transition">
-                <i class="fa-brands fa-whatsapp text-xl"></i>
-                <span>واتساب مباشر: <span dir="ltr">01035604477</span></span>
-              </a>
-              <a href="#quick-selector-box" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold px-5 py-3 rounded-2xl text-sm transition">
-                <i class="fa-solid fa-sliders text-amberMain"></i>
-                <span>اختر جهازك والبراند</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- صف جميع الأرقام الـ 6 -->
-          <div class="pt-2">
-            <div class="text-xs font-bold text-slate-300 mb-2 flex items-center gap-1.5">
-              <i class="fa-solid fa-headset text-amberMain"></i>
-              <span>جميع خطوط خدمة العملاء (اضغط للاتصال):</span>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <a href="tel:01035604477" class="px-3 py-1.5 rounded-full bg-amberMain/20 border border-amberMain/50 hover:bg-amberMain hover:text-slateDark text-amber-200 text-xs sm:text-sm font-bold transition" dir="ltr">01035604477</a>
-              <a href="tel:01104701709" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition" dir="ltr">01104701709</a>
-              <a href="tel:01104701708" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition" dir="ltr">01104701708</a>
-              <a href="tel:01035703366" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition" dir="ltr">01035703366</a>
-              <a href="tel:01227435877" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition" dir="ltr">01227435877</a>
-              <a href="tel:01226439866" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition" dir="ltr">01226439866</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- العمود الأيسر: معرض الأجهزة التفاعلية المتحركة (CSS + SVG) -->
-        <div class="lg:col-span-6 relative">
-          <div class="text-center lg:text-right mb-3 flex items-center justify-center lg:justify-between">
-            <span class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-2">
-              <i class="fa-solid fa-sparkles"></i>
-              <span>أجهزة تفاعلية — اضغط على أي جهاز لاختياره</span>
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 relative z-10">
-
-            <!-- 1. غسالة (حلة بتلف ومياه دوارة) -->
-            <button type="button" onclick="selectAnimatedAppliance('غسالة', 'washers')" class="appliance-card bg-slateMid/90 backdrop-blur border border-slate-600/80 rounded-3xl p-4 flex flex-col items-center gap-2 text-center cursor-pointer">
-              <div class="relative w-24 h-28 flex items-center justify-center">
-                <svg viewBox="0 0 100 116" class="w-full h-full drop-shadow-lg">
-                  <!-- جسم الغسالة -->
-                  <rect x="8" y="6" width="84" height="104" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
-                  <!-- لوحة التحكم -->
-                  <rect x="8" y="6" width="84" height="24" rx="10" fill="#1F2937" />
-                  <rect x="16" y="13" width="22" height="10" rx="3" fill="#334155" />
-                  <circle cx="52" cy="18" r="5" fill="#F59E0B" />
-                  <circle cx="70" cy="18" r="3.5" fill="#10B981" />
-                  <circle cx="80" cy="18" r="3.5" fill="#38BDF8" />
-                  <!-- إطار الباب الدائري -->
-                  <circle cx="50" cy="68" r="29" fill="#334155" stroke="#94A3B8" stroke-width="3" />
-                  <!-- داخل الحلة المتحركة -->
-                  <g class="drum-spin">
-                    <circle cx="50" cy="68" r="22" fill="#0EA5E9" />
-                    <path d="M50 46 A22 22 0 0 1 72 68 L50 68 Z" fill="#38BDF8" opacity="0.85" />
-                    <path d="M50 90 A22 22 0 0 1 28 68 L50 68 Z" fill="#0284C7" opacity="0.9" />
-                    <!-- ملابس وفقاعات جوه الحلة -->
-                    <circle cx="42" cy="60" r="5" fill="#FFFFFF" opacity="0.85" />
-                    <circle cx="60" cy="74" r="4" fill="#F59E0B" opacity="0.9" />
-                    <circle cx="46" cy="78" r="3.5" fill="#FFFFFF" opacity="0.7" />
-                    <line x1="50" y1="48" x2="50" y2="88" stroke="#E0F2FE" stroke-width="1.5" stroke-dasharray="3 3" />
-                  </g>
-                  <!-- لمعة الزجاج -->
-                  <path d="M36 54 A22 22 0 0 1 56 49" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.6" />
-                </svg>
-              </div>
-              <span class="font-extrabold text-sm text-white">غسالة</span>
-              <span class="text-[11px] text-sky-300 font-semibold">حلة دوّارة نشطة</span>
-            </button>
-
-            <!-- 2. ثلاجة (بتطلع ثلج وضباب بارد) -->
-            <button type="button" onclick="selectAnimatedAppliance('ثلاجة', 'fridges')" class="appliance-card bg-slateMid/90 backdrop-blur border border-slate-600/80 rounded-3xl p-4 flex flex-col items-center gap-2 text-center cursor-pointer relative overflow-hidden">
-              <!-- ثلج متساقط وضباب بارد -->
-              <div class="cold-mist absolute top-14 left-4 right-4 h-10 bg-sky-300/30 blur-xl rounded-full pointer-events-none"></div>
-              <div class="relative w-24 h-28 flex items-center justify-center">
-                <svg viewBox="0 0 100 116" class="w-full h-full drop-shadow-lg overflow-visible">
-                  <!-- جسم الثلاجة -->
-                  <rect x="16" y="4" width="68" height="108" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" />
-                  <!-- باب الفريزر -->
-                  <rect x="18" y="6" width="64" height="36" rx="8" fill="#F8FAFC" />
-                  <!-- شاشة ديجيتال -->
-                  <rect x="38" y="16" width="24" height="10" rx="3" fill="#1F2937" />
-                  <text x="50" y="24" text-anchor="middle" font-size="7" font-weight="bold" fill="#38BDF8">-18°</text>
-                  <!-- فاصل ومقابض -->
-                  <line x1="16" y1="44" x2="84" y2="44" stroke="#64748B" stroke-width="2" />
-                  <rect x="24" y="18" width="4" height="18" rx="2" fill="#64748B" />
-                  <rect x="24" y="54" width="4" height="30" rx="2" fill="#64748B" />
-                  <!-- باب الكابينة -->
-                  <rect x="18" y="46" width="64" height="64" rx="8" fill="#F1F5F9" />
-                  <!-- ثلج متساقط (Snowflakes) -->
-                  <g fill="#7DD3FC">
-                    <circle class="snowflake" cx="30" cy="40" r="3" style="--sdur:2.4s; --sdelay:0s; --sx:-6px;" />
-                    <circle class="snowflake" cx="50" cy="38" r="3.5" style="--sdur:2.9s; --sdelay:0.6s; --sx:8px;" />
-                    <circle class="snowflake" cx="68" cy="42" r="2.8" style="--sdur:2.2s; --sdelay:1.1s; --sx:-4px;" />
-                    <circle class="snowflake" cx="42" cy="44" r="2.5" style="--sdur:3.1s; --sdelay:1.5s; --sx:10px;" />
-                    <circle class="snowflake" cx="60" cy="40" r="3.2" style="--sdur:2.6s; --sdelay:0.3s; --sx:-9px;" />
-                  </g>
-                </svg>
-              </div>
-              <span class="font-extrabold text-sm text-white">ثلاجة</span>
-              <span class="text-[11px] text-sky-300 font-semibold">تبريد وتجميد مستمر</span>
-            </button>
-
-            <!-- 3. ديب فريزر (توهج بارد) -->
-            <button type="button" onclick="selectAnimatedAppliance('ديب فريزر', 'freezers')" class="appliance-card freezer-glow bg-slateMid/90 backdrop-blur border border-sky-400/50 rounded-3xl p-4 flex flex-col items-center gap-2 text-center cursor-pointer">
-              <div class="relative w-24 h-28 flex items-center justify-center">
-                <svg viewBox="0 0 100 116" class="w-full h-full drop-shadow-lg">
-                  <rect x="14" y="6" width="72" height="104" rx="10" fill="#F8FAFC" stroke="#7DD3FC" stroke-width="2.5" />
-                  <rect x="14" y="6" width="72" height="20" rx="8" fill="#0F172A" />
-                  <circle cx="32" cy="16" r="3.5" fill="#38BDF8" />
-                  <circle cx="46" cy="16" r="3.5" fill="#10B981" />
-                  <circle cx="60" cy="16" r="3.5" fill="#F59E0B" />
-                  <!-- أيقونة ندفة ثلج وسط الباب -->
-                  <g transform="translate(50,64)" stroke="#0284C7" stroke-width="3" stroke-linecap="round">
-                    <line x1="0" y1="-18" x2="0" y2="18" />
-                    <line x1="-16" y1="-9" x2="16" y2="9" />
-                    <line x1="-16" y1="9" x2="16" y2="-9" />
-                    <circle cx="0" cy="0" r="4" fill="#E0F2FE" />
-                  </g>
-                  <rect x="22" y="42" width="4" height="44" rx="2" fill="#475569" />
-                </svg>
-              </div>
-              <span class="font-extrabold text-sm text-white">ديب فريزر</span>
-              <span class="text-[11px] text-sky-300 font-semibold">تجميد فائق</span>
-            </button>
-
-            <!-- 4. غسالة أطباق (رشاشات مياه لامعة) -->
-            <button type="button" onclick="selectAnimatedAppliance('غسالة أطباق', 'dishwashers')" class="appliance-card bg-slateMid/90 backdrop-blur border border-slate-600/80 rounded-3xl p-4 flex flex-col items-center gap-2 text-center cursor-pointer">
-              <div class="relative w-24 h-28 flex items-center justify-center">
-                <svg viewBox="0 0 100 116" class="w-full h-full drop-shadow-lg">
-                  <rect x="10" y="8" width="80" height="100" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" />
-                  <rect x="10" y="8" width="80" height="22" rx="8" fill="#1F2937" />
-                  <rect x="34" y="15" width="32" height="8" rx="3" fill="#475569" />
-                  <rect x="20" y="38" width="60" height="60" rx="8" fill="#0F172A" opacity="0.88" />
-                  <!-- أطباق داخلية -->
-                  <circle cx="38" cy="68" r="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
-                  <circle cx="58" cy="68" r="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2" />
-                  <!-- رشاشات مياه لامعة -->
-                  <g class="water-jet" stroke="#38BDF8" stroke-width="3" stroke-linecap="round">
-                    <line x1="28" y1="88" x2="36" y2="52" />
-                    <line x1="50" y1="90" x2="50" y2="46" />
-                    <line x1="72" y1="88" x2="64" y2="52" />
-                  </g>
-                </svg>
-              </div>
-              <span class="font-extrabold text-sm text-white">غسالة أطباق</span>
-              <span class="text-[11px] text-sky-300 font-semibold">رشاشات مياه</span>
-            </button>
-
-            <!-- 5. ميكروويف (توهج دافئ وصحن دوّار) -->
-            <button type="button" onclick="selectAnimatedAppliance('ميكروويف', 'microwaves')" class="appliance-card bg-slateMid/90 backdrop-blur border border-slate-600/80 rounded-3xl p-4 flex flex-col items-center gap-2 text-center cursor-pointer col-span-2 sm:col-span-2">
-              <div class="relative w-44 h-28 flex items-center justify-center">
-                <svg viewBox="0 0 180 100" class="w-full h-full drop-shadow-lg">
-                  <rect x="6" y="10" width="168" height="80" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" />
-                  <!-- زجاج الميكروويف المضيء -->
-                  <rect x="16" y="20" width="108" height="60" rx="6" fill="#1F2937" />
-                  <rect class="mw-warm" x="20" y="24" width="100" height="52" rx="4" fill="#F59E0B" />
-                  <!-- صحن دوّار متحرك -->
-                  <g class="mw-plate">
-                    <ellipse cx="70" cy="64" rx="26" ry="5" fill="#FFFFFF" opacity="0.9" />
-                    <rect x="56" y="48" width="28" height="15" rx="4" fill="#334155" opacity="0.8" />
-                  </g>
-                  <!-- لوحة الأزرار -->
-                  <rect x="132" y="20" width="34" height="60" rx="5" fill="#1F2937" />
-                  <rect x="137" y="26" width="24" height="10" rx="2" fill="#10B981" />
-                  <circle cx="143" cy="48" r="3" fill="#CBD5E1" />
-                  <circle cx="155" cy="48" r="3" fill="#CBD5E1" />
-                  <circle cx="143" cy="59" r="3" fill="#CBD5E1" />
-                  <circle cx="155" cy="59" r="3" fill="#CBD5E1" />
-                  <circle cx="149" cy="71" r="5" fill="#F59E0B" />
-                </svg>
-              </div>
-              <span class="font-extrabold text-sm text-white">ميكروويف</span>
-              <span class="text-[11px] text-amber-300 font-semibold">تسخين وطبق دوّار</span>
-            </button>
-
-          </div>
-        </div>
-
+      <!-- شارة الكلمة المفتاحية الآمنة (?kw=...) -->
+      <div id="kw-badge" class="hidden inline-flex items-center gap-2 bg-amberMain/20 border border-amberMain/40 text-amber-300 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-4">
+        <i class="fa-solid fa-wrench"></i>
+        <span id="kw-text"></span>
       </div>
+
+      <!-- العنوان الرئيسي -->
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-black leading-tight text-white mb-4">
+        صيانة الأجهزة المنزلية <span class="text-amberMain">في بيتك</span>
+      </h1>
+
+      <!-- الجملة المطمئنة -->
+      <p class="text-base sm:text-xl text-slate-200 font-semibold max-w-2xl mx-auto leading-relaxed mb-4">
+        الفني لا يبدأ الإصلاح قبل موافقتك. تعرف سبب العطل والتكلفة أولاً، ثم تقرر.
+      </p>
+
+      <!-- إخلاء المسؤولية الواضح في الهيرو -->
+      <div class="inline-flex items-center gap-2 bg-slateDeep/70 border border-slate-600/80 text-slate-200 px-4 py-2 rounded-2xl text-xs sm:text-sm font-medium max-w-2xl mb-2">
+        <i class="fa-solid fa-circle-info text-amberMain shrink-0"></i>
+        <span>الدولية لخدمة عملاء الصيانة مركز صيانة مستقل وليس وكيلاً أو الشركة المصنعة لهذه الأجهزة.</span>
+      </div>
+
+      <!-- الرقم الرئيسي العملاق وحواليه مدار الثلاجات والغسالات المتحرك -->
+      <div class="phone-orbit-wrapper">
+        <!-- توهج كهرماني ناعم خلف الرقم -->
+        <div class="phone-amber-halo" aria-hidden="true"></div>
+
+        <!-- المدار الخلفي -->
+        <div class="phone-orbit-stage" aria-hidden="true">
+          <!-- فقاعات طافية حول المدار -->
+          <span class="soap-bubble w-3.5 h-3.5" style="left:4%; top:35%; --dur:5.4s; --delay:0.2s; --drift:14px;"></span>
+          <span class="soap-bubble w-5 h-5" style="left:88%; top:28%; --dur:6.2s; --delay:1s; --drift:-16px;"></span>
+          <span class="soap-bubble w-3 h-3" style="left:14%; top:82%; --dur:4.8s; --delay:1.8s; --drift:12px;"></span>
+          <span class="soap-bubble w-4 h-4" style="left:82%; top:78%; --dur:5.8s; --delay:0.6s; --drift:-12px;"></span>
+
+          <!-- الحلقة الخارجية (عكس عقارب الساعة: 2 غسالة + 2 ثلاجة) -->
+          <div class="orbit-ring orbit-ring-outer">
+            <!-- غسالة أعلى -->
+            <div class="orbit-item orbit-item-outer" style="top:0%; left:50%;">
+              <svg viewBox="0 0 40 46" class="w-7 h-8 sm:w-8 sm:h-9">
+                <rect x="4" y="3" width="32" height="40" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                <rect x="4" y="3" width="32" height="10" rx="4" fill="#1F2937"/>
+                <circle cx="24" cy="8" r="2.2" fill="#F59E0B"/>
+                <circle cx="20" cy="28" r="11" fill="#334155"/>
+                <g class="mini-drum-spin">
+                  <circle cx="20" cy="28" r="8" fill="#0EA5E9"/>
+                  <path d="M20 20 A8 8 0 0 1 28 28 L20 28 Z" fill="#7DD3FC"/>
+                  <circle cx="17" cy="26" r="2" fill="#FFFFFF" opacity="0.85"/>
+                </g>
+              </svg>
+            </div>
+            <!-- ثلاجة يمين -->
+            <div class="orbit-item orbit-item-outer" style="top:50%; left:100%;">
+              <svg viewBox="0 0 40 46" class="w-7 h-8 sm:w-8 sm:h-9">
+                <rect x="8" y="3" width="24" height="40" rx="4" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+                <line x1="8" y1="19" x2="32" y2="19" stroke="#64748B" stroke-width="1.5"/>
+                <rect x="12" y="8" width="2.5" height="7" rx="1" fill="#64748B"/>
+                <rect x="12" y="23" width="2.5" height="12" rx="1" fill="#64748B"/>
+                <circle class="mini-frost-dot" cx="25" cy="11" r="2.2" fill="#38BDF8"/>
+                <circle class="mini-frost-dot" cx="23" cy="28" r="2" fill="#7DD3FC" style="animation-delay:0.5s;"/>
+              </svg>
+            </div>
+            <!-- غسالة أسفل -->
+            <div class="orbit-item orbit-item-outer" style="top:100%; left:50%;">
+              <svg viewBox="0 0 40 46" class="w-7 h-8 sm:w-8 sm:h-9">
+                <rect x="4" y="3" width="32" height="40" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                <rect x="4" y="3" width="32" height="10" rx="4" fill="#1F2937"/>
+                <circle cx="24" cy="8" r="2.2" fill="#10B981"/>
+                <circle cx="20" cy="28" r="11" fill="#334155"/>
+                <g class="mini-drum-spin">
+                  <circle cx="20" cy="28" r="8" fill="#0284C7"/>
+                  <path d="M20 36 A8 8 0 0 1 12 28 L20 28 Z" fill="#38BDF8"/>
+                  <circle cx="23" cy="30" r="2" fill="#F59E0B"/>
+                </g>
+              </svg>
+            </div>
+            <!-- ثلاجة يسار -->
+            <div class="orbit-item orbit-item-outer" style="top:50%; left:0%;">
+              <svg viewBox="0 0 40 46" class="w-7 h-8 sm:w-8 sm:h-9">
+                <rect x="8" y="3" width="24" height="40" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+                <line x1="8" y1="19" x2="32" y2="19" stroke="#64748B" stroke-width="1.5"/>
+                <rect x="26" y="8" width="2.5" height="7" rx="1" fill="#64748B"/>
+                <rect x="26" y="23" width="2.5" height="12" rx="1" fill="#64748B"/>
+                <circle class="mini-frost-dot" cx="16" cy="11" r="2.2" fill="#7DD3FC" style="animation-delay:0.8s;"/>
+                <circle class="mini-frost-dot" cx="18" cy="30" r="2" fill="#38BDF8" style="animation-delay:0.3s;"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- الحلقة الداخلية (مع عقارب الساعة: ثلاجة + غسالة) -->
+          <div class="orbit-ring orbit-ring-inner">
+            <!-- ثلاجة صغيرة -->
+            <div class="orbit-item orbit-item-inner" style="top:14%; left:86%;">
+              <svg viewBox="0 0 40 46" class="w-6 h-7 sm:w-7 sm:h-8">
+                <rect x="8" y="3" width="24" height="40" rx="4" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+                <line x1="8" y1="19" x2="32" y2="19" stroke="#0284C7" stroke-width="1.5"/>
+                <circle class="mini-frost-dot" cx="20" cy="11" r="2.5" fill="#0284C7"/>
+                <circle class="mini-frost-dot" cx="20" cy="30" r="2.2" fill="#38BDF8" style="animation-delay:0.6s;"/>
+              </svg>
+            </div>
+            <!-- غسالة صغيرة -->
+            <div class="orbit-item orbit-item-inner" style="top:86%; left:14%;">
+              <svg viewBox="0 0 40 46" class="w-6 h-7 sm:w-7 sm:h-8">
+                <rect x="4" y="3" width="32" height="40" rx="5" fill="#F8FAFC" stroke="#F59E0B" stroke-width="1.5"/>
+                <rect x="4" y="3" width="32" height="10" rx="4" fill="#1F2937"/>
+                <circle cx="20" cy="28" r="11" fill="#334155"/>
+                <g class="mini-drum-spin">
+                  <circle cx="20" cy="28" r="8" fill="#0EA5E9"/>
+                  <circle cx="17" cy="25" r="2.2" fill="#FFFFFF" opacity="0.9"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- زر الرقم الرئيسي العملاق -->
+        <a href="tel:01035604477" class="giant-phone-btn relative z-10 inline-flex items-center justify-center gap-3 sm:gap-4 bg-gradient-to-l from-amberMain via-amber-400 to-amberDark text-slateDeep px-6 sm:px-10 py-4 sm:py-5 rounded-3xl border-2 border-amber-200 transition">
+          <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slateDeep text-amberMain flex items-center justify-center shrink-0 phone-wiggle shadow-inner">
+            <i class="fa-solid fa-phone-volume text-2xl sm:text-3xl"></i>
+          </span>
+          <span class="text-right leading-none">
+            <span class="block text-xs sm:text-sm font-extrabold text-slate-900 mb-1">اتصل الآن (24 ساعة)</span>
+            <span class="block text-2xl sm:text-4xl md:text-[2.7rem] font-black tracking-wider text-slateDeep" dir="ltr">01035604477</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- زر واتساب مباشر أسفل الرقم الرئيسي -->
+      <div class="flex justify-center mb-6">
+        <a id="hero-wa-btn" href="#contact" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-7 py-3 rounded-2xl text-sm sm:text-base shadow-lg transition">
+          <i class="fa-brands fa-whatsapp text-xl"></i>
+          <span>تواصل عبر واتساب: 01035604477</span>
+        </a>
+      </div>
+
+      <!-- جميع الأرقام الـ 6 كأزرار اتصال مباشرة -->
+      <div class="max-w-3xl mx-auto">
+        <div class="text-xs font-bold text-slate-300 mb-2.5 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-headset text-amberMain"></i>
+          <span>جميع خطوط خدمة العملاء (اضغط للاتصال الفوري):</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+          <a href="tel:01035604477" class="px-2.5 py-2 rounded-full bg-amberMain/20 border border-amberMain/60 hover:bg-amberMain hover:text-slateDeep text-amber-200 text-xs sm:text-sm font-extrabold transition" dir="ltr">01035604477</a>
+          <a href="tel:01104701709" class="px-2.5 py-2 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition" dir="ltr">01104701709</a>
+          <a href="tel:01104701708" class="px-2.5 py-2 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition" dir="ltr">01104701708</a>
+          <a href="tel:01035703366" class="px-2.5 py-2 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition" dir="ltr">01035703366</a>
+          <a href="tel:01227435877" class="px-2.5 py-2 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition" dir="ltr">01227435877</a>
+          <a href="tel:01226439866" class="px-2.5 py-2 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition" dir="ltr">01226439866</a>
+        </div>
+      </div>
+
     </div>
   </section>
 
   <!-- ==================== شريط المميزات السريعة ==================== -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-20">
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <div class="bg-white rounded-2xl p-4 shadow-md border border-slate-100 flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-amber-100 text-amberDark flex items-center justify-center shrink-0">
@@ -558,15 +613,143 @@
     </div>
   </section>
 
-  <!-- ==================== أداة اختيار الجهاز والبراند ==================== -->
-  <section id="quick-selector-box" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 md:pt-16">
-    <div class="bg-white text-slateDark rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
+  <!-- ==================== 3. معرض الأجهزة التفاعلية + أداة الاختيار ==================== -->
+  <section id="appliances" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 md:pt-20">
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <span class="inline-block bg-amber-100 text-amberDark text-xs font-extrabold px-3 py-1 rounded-full mb-2">أجهزة تفاعلية</span>
+      <h2 class="text-2xl sm:text-3xl font-black text-slateDark mb-2">اضغط على جهازك لاختياره فوراً</h2>
+      <p class="text-slate-600 text-sm sm:text-base">كل جهاز تفاعلي ومتحرك — عند الضغط عليه يتم تحديده تلقائياً في نموذج الطلب بالأسفل.</p>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-10">
+      <!-- 1. غسالة -->
+      <button type="button" onclick="selectAnimatedAppliance('غسالة', 'washers')" class="appliance-card bg-slateDark text-white border-2 border-slate-700 rounded-3xl p-4 flex flex-col items-center gap-2 cursor-pointer relative overflow-hidden">
+        <div class="relative w-24 h-28 flex items-center justify-center">
+          <svg viewBox="0 0 100 116" class="w-full h-full drop-shadow-lg">
+            <rect x="8" y="6" width="84" height="104" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
+            <rect x="8" y="6" width="84" height="24" rx="10" fill="#1F2937" />
+            <rect x="16" y="13" width="22" height="10" rx="3" fill="#334155" />
+            <circle cx="52" cy="18" r="5" fill="#F59E0B" />
+            <circle cx="70" cy="18" r="3.5" fill="#10B981" />
+            <circle cx="80" cy="18" r="3.5" fill="#38BDF8" />
+            <circle cx="50" cy="68" r="29" fill="#334155" stroke="#94A3B8" stroke-width="3" />
+            <g class="drum-spin">
+              <circle cx="50" cy="68" r="22" fill="#0EA5E9" />
+              <path d="M50 46 A22 22 0 0 1 72 68 L50 68 Z" fill="#38BDF8" opacity="0.85" />
+              <path d="M50 90 A22 22 0 0 1 28 68 L50 68 Z" fill="#0284C7" opacity="0.9" />
+              <circle cx="42" cy="60" r="5" fill="#FFFFFF" opacity="0.85" />
+              <circle cx="60" cy="74" r="4" fill="#F59E0B" opacity="0.9" />
+              <circle cx="46" cy="78" r="3.5" fill="#FFFFFF" opacity="0.7" />
+            </g>
+            <path d="M36 54 A22 22 0 0 1 56 49" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-sm">غسالة</span>
+        <span class="text-[11px] text-sky-300 font-semibold">حلة دوّارة</span>
+      </button>
+
+      <!-- 2. ثلاجة -->
+      <button type="button" onclick="selectAnimatedAppliance('ثلاجة', 'fridges')" class="appliance-card bg-slateDark text-white border-2 border-slate-700 rounded-3xl p-4 flex flex-col items-center gap-2 cursor-pointer relative overflow-hidden">
+        <div class="cold-mist absolute top-14 left-4 right-4 h-10 bg-sky-300/30 blur-xl rounded-full pointer-events-none"></div>
+        <div class="relative w-24 h-28 flex items-center justify-center">
+          <svg viewBox="0 0 100 116" class="w-full h-full drop-shadow-lg overflow-visible">
+            <rect x="16" y="4" width="68" height="108" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" />
+            <rect x="18" y="6" width="64" height="36" rx="8" fill="#F8FAFC" />
+            <rect x="38" y="16" width="24" height="10" rx="3" fill="#1F2937" />
+            <text x="50" y="24" text-anchor="middle" font-size="7" font-weight="bold" fill="#38BDF8">-18°</text>
+            <line x1="16" y1="44" x2="84" y2="44" stroke="#64748B" stroke-width="2" />
+            <rect x="24" y="18" width="4" height="18" rx="2" fill="#64748B" />
+            <rect x="24" y="54" width="4" height="30" rx="2" fill="#64748B" />
+            <rect x="18" y="46" width="64" height="64" rx="8" fill="#F1F5F9" />
+            <g fill="#7DD3FC">
+              <circle class="snowflake" cx="30" cy="40" r="3" style="--sdur:2.4s; --sdelay:0s; --sx:-6px;" />
+              <circle class="snowflake" cx="50" cy="38" r="3.5" style="--sdur:2.9s; --sdelay:0.6s; --sx:8px;" />
+              <circle class="snowflake" cx="68" cy="42" r="2.8" style="--sdur:2.2s; --sdelay:1.1s; --sx:-4px;" />
+              <circle class="snowflake" cx="42" cy="44" r="2.5" style="--sdur:3.1s; --sdelay:1.5s; --sx:10px;" />
+              <circle class="snowflake" cx="60" cy="40" r="3.2" style="--sdur:2.6s; --sdelay:0.3s; --sx:-9px;" />
+            </g>
+          </svg>
+        </div>
+        <span class="font-extrabold text-sm">ثلاجة</span>
+        <span class="text-[11px] text-sky-300 font-semibold">ثلج وتبريد مستمر</span>
+      </button>
+
+      <!-- 3. ديب فريزر -->
+      <button type="button" onclick="selectAnimatedAppliance('ديب فريزر', 'freezers')" class="appliance-card freezer-glow bg-slateDark text-white border-2 border-sky-400/50 rounded-3xl p-4 flex flex-col items-center gap-2 cursor-pointer">
+        <div class="relative w-24 h-28 flex items-center justify-center">
+          <svg viewBox="0 0 100 116" class="w-full h-full drop-shadow-lg">
+            <rect x="14" y="6" width="72" height="104" rx="10" fill="#F8FAFC" stroke="#7DD3FC" stroke-width="2.5" />
+            <rect x="14" y="6" width="72" height="20" rx="8" fill="#0F172A" />
+            <circle cx="32" cy="16" r="3.5" fill="#38BDF8" />
+            <circle cx="46" cy="16" r="3.5" fill="#10B981" />
+            <circle cx="60" cy="16" r="3.5" fill="#F59E0B" />
+            <g transform="translate(50,64)" stroke="#0284C7" stroke-width="3" stroke-linecap="round">
+              <line x1="0" y1="-18" x2="0" y2="18" />
+              <line x1="-16" y1="-9" x2="16" y2="9" />
+              <line x1="-16" y1="9" x2="16" y2="-9" />
+              <circle cx="0" cy="0" r="4" fill="#E0F2FE" />
+            </g>
+            <rect x="22" y="42" width="4" height="44" rx="2" fill="#475569" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-sm">ديب فريزر</span>
+        <span class="text-[11px] text-sky-300 font-semibold">تجميد فائق</span>
+      </button>
+
+      <!-- 4. غسالة أطباق -->
+      <button type="button" onclick="selectAnimatedAppliance('غسالة أطباق', 'dishwashers')" class="appliance-card bg-slateDark text-white border-2 border-slate-700 rounded-3xl p-4 flex flex-col items-center gap-2 cursor-pointer">
+        <div class="relative w-24 h-28 flex items-center justify-center">
+          <svg viewBox="0 0 100 116" class="w-full h-full drop-shadow-lg">
+            <rect x="10" y="8" width="80" height="100" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" />
+            <rect x="10" y="8" width="80" height="22" rx="8" fill="#1F2937" />
+            <rect x="34" y="15" width="32" height="8" rx="3" fill="#475569" />
+            <rect x="20" y="38" width="60" height="60" rx="8" fill="#0F172A" opacity="0.88" />
+            <circle cx="38" cy="68" r="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
+            <circle cx="58" cy="68" r="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2" />
+            <g class="water-jet" stroke="#38BDF8" stroke-width="3" stroke-linecap="round">
+              <line x1="28" y1="88" x2="36" y2="52" />
+              <line x1="50" y1="90" x2="50" y2="46" />
+              <line x1="72" y1="88" x2="64" y2="52" />
+            </g>
+          </svg>
+        </div>
+        <span class="font-extrabold text-sm">غسالة أطباق</span>
+        <span class="text-[11px] text-sky-300 font-semibold">رشاشات مياه</span>
+      </button>
+
+      <!-- 5. ميكروويف -->
+      <button type="button" onclick="selectAnimatedAppliance('ميكروويف', 'microwaves')" class="appliance-card bg-slateDark text-white border-2 border-slate-700 rounded-3xl p-4 flex flex-col items-center gap-2 cursor-pointer col-span-2 sm:col-span-1">
+        <div class="relative w-32 h-28 flex items-center justify-center">
+          <svg viewBox="0 0 180 100" class="w-full h-full drop-shadow-lg">
+            <rect x="6" y="10" width="168" height="80" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" />
+            <rect x="16" y="20" width="108" height="60" rx="6" fill="#1F2937" />
+            <rect class="mw-warm" x="20" y="24" width="100" height="52" rx="4" fill="#F59E0B" />
+            <g class="mw-plate">
+              <ellipse cx="70" cy="64" rx="26" ry="5" fill="#FFFFFF" opacity="0.9" />
+              <rect x="56" y="48" width="28" height="15" rx="4" fill="#334155" opacity="0.8" />
+            </g>
+            <rect x="132" y="20" width="34" height="60" rx="5" fill="#1F2937" />
+            <rect x="137" y="26" width="24" height="10" rx="2" fill="#10B981" />
+            <circle cx="143" cy="48" r="3" fill="#CBD5E1" />
+            <circle cx="155" cy="48" r="3" fill="#CBD5E1" />
+            <circle cx="143" cy="59" r="3" fill="#CBD5E1" />
+            <circle cx="155" cy="59" r="3" fill="#CBD5E1" />
+            <circle cx="149" cy="71" r="5" fill="#F59E0B" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-sm">ميكروويف</span>
+        <span class="text-[11px] text-amber-300 font-semibold">تسخين وطبق دوّار</span>
+      </button>
+    </div>
+
+    <!-- أداة اختيار الجهاز والبراند -->
+    <div id="quick-selector-box" class="max-w-4xl mx-auto bg-white text-slateDark rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
       <div class="flex items-center gap-3 mb-5">
         <div class="w-11 h-11 rounded-xl bg-amberMain/15 text-amberDark flex items-center justify-center">
           <i class="fa-solid fa-sliders text-xl"></i>
         </div>
         <div>
-          <h2 class="text-xl font-black text-slateDark">اختر جهازك والبراند</h2>
+          <h3 class="text-xl font-black text-slateDark">اختر جهازك والبراند</h3>
           <p class="text-xs sm:text-sm text-slate-500">جهّز طلب الصيانة أو اتصل مباشرة خلال ثوانٍ</p>
         </div>
       </div>
@@ -599,12 +782,12 @@
         </div>
       </div>
 
-      <div id="quick-result-box" class="mt-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="mt-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p id="quick-result-text" class="text-sm sm:text-base font-bold text-slateDark leading-relaxed text-center sm:text-right">
           طلب فحص وصيانة <span class="text-amberDark">غسالة سامسونج</span> في منزلك — مع فحص واضح قبل البدء.
         </p>
         <div class="flex gap-2.5 w-full sm:w-auto shrink-0">
-          <a href="tel:01035604477" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-amberMain hover:bg-amberDark text-slateDark font-extrabold px-5 py-2.5 rounded-xl text-sm transition">
+          <a href="tel:01035604477" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-amberMain hover:bg-amberDark text-slateDeep font-extrabold px-5 py-2.5 rounded-xl text-sm transition">
             <i class="fa-solid fa-phone"></i> اتصل الآن
           </a>
           <a id="quick-wa-link" href="#contact" target="_blank" rel="noopener" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
@@ -615,14 +798,12 @@
     </div>
   </section>
 
-  <!-- ==================== موسوعة الأعطال والبحث التفاعلي ==================== -->
+  <!-- ==================== 4. موسوعة الأعطال والبحث التفاعلي ==================== -->
   <section id="encyclopedia" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
     <div class="text-center max-w-2xl mx-auto mb-8">
       <span class="inline-block bg-amber-100 text-amberDark text-xs font-extrabold px-3 py-1 rounded-full mb-2">أداة فحص سريعة</span>
       <h2 class="text-2xl sm:text-3xl font-black text-slateDark mb-3">موسوعة الأعطال وأكواد الشاشة</h2>
-      <p class="text-slate-600 text-sm sm:text-base">
-        ابحث بكود العطل أو اسم البراند أو وصف المشكلة بالعامية، واعرف السبب المحتمل والفحص الآمن قبل ما تطلب الفني.
-      </p>
+      <p class="text-slate-600 text-sm sm:text-base">ابحث بكود العطل أو اسم البراند أو وصف المشكلة، واعرف السبب المحتمل والفحص الآمن قبل ما تطلب الفني.</p>
     </div>
 
     <div class="max-w-3xl mx-auto mb-6">
@@ -638,21 +819,19 @@
       <i class="fa-solid fa-circle-question text-4xl text-slate-300 mb-3"></i>
       <p class="font-bold text-slate-700 mb-2">لم نعثر على كود مطابق لبحثك</p>
       <p class="text-sm text-slate-500 mb-4">اتصل بنا أو ابعتلنا صورة الكود على واتساب وهنبلغك فوراً.</p>
-      <a href="tel:01035604477" class="inline-flex items-center gap-2 bg-amberMain text-slateDark font-extrabold px-5 py-2.5 rounded-xl text-sm">
+      <a href="tel:01035604477" class="inline-flex items-center gap-2 bg-amberMain text-slateDeep font-extrabold px-5 py-2.5 rounded-xl text-sm">
         <i class="fa-solid fa-phone"></i> استفسر هاتفياً: 01035604477
       </a>
     </div>
   </section>
 
-  <!-- ==================== كل أقسام الصيانة الـ 5 ==================== -->
+  <!-- ==================== 5. كل أقسام الصيانة الـ 5 ==================== -->
   <section id="sections" class="bg-white border-y border-slate-200/80 py-14 md:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-10">
         <span class="inline-block bg-slate-100 text-slateDark text-xs font-extrabold px-3 py-1 rounded-full mb-2">تخصصاتنا</span>
         <h2 class="text-2xl sm:text-3xl font-black text-slateDark mb-3">كل أقسام الصيانة</h2>
-        <p class="text-slate-600 text-sm sm:text-base">
-          فحص وإصلاح شامل لخمسة أجهزة منزلية أساسية مع توضيح أبرز الأجزاء والأعطال الشائعة لكل قسم.
-        </p>
+        <p class="text-slate-600 text-sm sm:text-base">فحص وإصلاح شامل لخمسة أجهزة منزلية أساسية مع توضيح أبرز الأجزاء والأعطال الشائعة لكل قسم.</p>
       </div>
 
       <div class="flex overflow-x-auto no-scrollbar gap-2 justify-start sm:justify-center pb-2 mb-8" id="section-tabs"></div>
@@ -660,7 +839,7 @@
     </div>
   </section>
 
-  <!-- ==================== خطوات العمل (4 خطوات) ==================== -->
+  <!-- ==================== 6. خطوات العمل (4 خطوات) ==================== -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
     <div class="text-center max-w-2xl mx-auto mb-12">
       <span class="inline-block bg-amber-100 text-amberDark text-xs font-extrabold px-3 py-1 rounded-full mb-2">بكل وضوح</span>
@@ -685,40 +864,38 @@
         <p class="text-sm text-slate-600 leading-relaxed">يشرح لك سبب العطل والتكلفة الإجمالية بوضوح قبل البدء في أي إصلاح.</p>
       </div>
       <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-        <div class="w-12 h-12 rounded-2xl bg-amberMain text-slateDark font-black text-xl flex items-center justify-center mb-4">4</div>
+        <div class="w-12 h-12 rounded-2xl bg-amberMain text-slateDeep font-black text-xl flex items-center justify-center mb-4">4</div>
         <h3 class="text-lg font-extrabold text-slateDark mb-2">إصلاح وتجربة</h3>
         <p class="text-sm text-slate-600 leading-relaxed">يتم الإصلاح وتجربة الجهاز أمامك مع تسليم إيصال يوضح شروط الضمان لمدة 6 شهور.</p>
       </div>
     </div>
   </section>
 
-  <!-- ==================== شبكة الـ 30 براند ==================== -->
+  <!-- ==================== 7. شبكة الـ 30 براند ==================== -->
   <section id="brands" class="bg-slateDark text-white py-14 md:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-10">
         <span class="inline-block bg-amberMain/20 text-amber-300 text-xs font-extrabold px-3 py-1 rounded-full mb-2">30 ماركة عالمية ومحلية</span>
         <h2 class="text-2xl sm:text-3xl font-black text-white mb-3">اختر براند جهازك</h2>
-        <p class="text-slate-300 text-sm sm:text-base">
-          اضغط على أي براند للاتصال المباشر أو إرسال رسالة واتساب لطلب صيانة. الأسماء التجارية مملوكة لأصحابها وتُذكر لتوضيح الأجهزة التي نصلحها فقط.
-        </p>
+        <p class="text-slate-300 text-sm sm:text-base">اضغط على أي براند للاتصال المباشر أو إرسال رسالة واتساب لطلب صيانة. الأسماء التجارية مملوكة لأصحابها وتُذكر لتوضيح الأجهزة التي نصلحها فقط.</p>
       </div>
 
       <div id="brands-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3"></div>
     </div>
   </section>
 
-  <!-- ==================== أدلة ونصائح للبيت ==================== -->
-  <section id="guides" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+  <!-- ==================== 8. أدلة ونصائح للبيت (Accordion) ==================== -->
+  <section id="guides" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
     <div class="text-center max-w-2xl mx-auto mb-10">
       <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">حافظ على جهازك</span>
       <h2 class="text-2xl sm:text-3xl font-black text-slateDark mb-3">أدلة ونصائح للبيت</h2>
       <p class="text-slate-600 text-sm sm:text-base">إرشادات عملية تساعدك في الاستخدام السليم وتقليل الأعطال وتوفير الكهرباء.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="guides-grid"></div>
+    <div class="space-y-3" id="guides-accordion"></div>
   </section>
 
-  <!-- ==================== قبل المكالمة واتصل بنا ==================== -->
+  <!-- ==================== 9. قبل المكالمة واتصل بنا ==================== -->
   <section id="contact" class="bg-white border-t border-slate-200 py-14 md:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -731,7 +908,7 @@
           <p class="text-slate-300 text-sm mb-6">تجهيز التفاصيل البسيطة دي يساعدنا نحدد لك الفني وقطع الغيار المحتملة بسرعة:</p>
           <ul class="space-y-4">
             <li class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-lg bg-amberMain text-slateDark flex items-center justify-center shrink-0 font-bold">
+              <div class="w-8 h-8 rounded-lg bg-amberMain text-slateDeep flex items-center justify-center shrink-0 font-bold">
                 <i class="fa-solid fa-barcode"></i>
               </div>
               <div>
@@ -740,7 +917,7 @@
               </div>
             </li>
             <li class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-lg bg-amberMain text-slateDark flex items-center justify-center shrink-0 font-bold">
+              <div class="w-8 h-8 rounded-lg bg-amberMain text-slateDeep flex items-center justify-center shrink-0 font-bold">
                 <i class="fa-solid fa-camera"></i>
               </div>
               <div>
@@ -749,7 +926,7 @@
               </div>
             </li>
             <li class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-lg bg-amberMain text-slateDark flex items-center justify-center shrink-0 font-bold">
+              <div class="w-8 h-8 rounded-lg bg-amberMain text-slateDeep flex items-center justify-center shrink-0 font-bold">
                 <i class="fa-solid fa-clock-rotate-left"></i>
               </div>
               <div>
@@ -767,14 +944,12 @@
         <div class="lg:col-span-7">
           <span class="inline-block bg-amber-100 text-amberDark text-xs font-extrabold px-3 py-1 rounded-full mb-2">اتصل بنا</span>
           <h2 class="text-2xl sm:text-3xl font-black text-slateDark mb-3">أرقام خدمة عملاء الصيانة</h2>
-          <p class="text-slate-600 text-sm sm:text-base mb-6">
-            كل خطوطنا متاحة لاستقبال بلاغات الصيانة على مدار الساعة طوال أيام الأسبوع في جميع محافظات مصر.
-          </p>
+          <p class="text-slate-600 text-sm sm:text-base mb-6">كل خطوطنا متاحة لاستقبال بلاغات الصيانة على مدار الساعة طوال أيام الأسبوع في جميع محافظات مصر.</p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div class="sm:col-span-2 bg-amber-50 border-2 border-amberMain rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-amberMain text-slateDark flex items-center justify-center text-xl">
+                <div class="w-12 h-12 rounded-2xl bg-amberMain text-slateDeep flex items-center justify-center text-xl">
                   <i class="fa-solid fa-phone-volume"></i>
                 </div>
                 <div>
@@ -833,19 +1008,19 @@
     </div>
   </section>
 
-  <!-- ==================== الفوتر (Footer) ==================== -->
-  <footer class="bg-slateDark text-slate-300 pt-12 pb-8 border-t border-slate-800">
+  <!-- ==================== 11. الفوتر (Footer) ==================== -->
+  <footer class="bg-slateDeep text-slate-300 pt-12 pb-8 border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-700/70">
         <div>
           <div class="flex items-center gap-2.5 mb-3">
-            <div class="w-9 h-9 rounded-xl bg-amberMain text-slateDark flex items-center justify-center">
+            <div class="w-9 h-9 rounded-xl bg-amberMain text-slateDeep flex items-center justify-center">
               <i class="fa-solid fa-screwdriver-wrench"></i>
             </div>
             <span class="font-extrabold text-white text-lg">الدولية لخدمة عملاء الصيانة</span>
           </div>
           <p class="text-xs sm:text-sm leading-relaxed text-slate-400">
-            الدولية لخدمة عملاء الصيانة مركز صيانة مستقل وليس وكيلاً أو الشركة المصنعة لهذه الأجهزة. أسماء البراندات ملك لأصحابها، ومذكورة لتوضيح الأجهزة التي نصلحها فقط.
+            الدولية لخدمة عملاء الصيانة ليست الشركة المصنعة لهذه الأجهزة. أسماء البراندات ملك لأصحابها، ومذكورة لتوضيح الأجهزة التي نصلحها.
           </p>
         </div>
 
@@ -853,6 +1028,7 @@
           <h4 class="font-extrabold text-white mb-3">روابط سريعة</h4>
           <ul class="grid grid-cols-2 gap-2 text-sm">
             <li><a href="#home" class="hover:text-amberMain transition">الرئيسية</a></li>
+            <li><a href="#appliances" class="hover:text-amberMain transition">الأجهزة</a></li>
             <li><a href="#sections" class="hover:text-amberMain transition">الأقسام</a></li>
             <li><a href="#brands" class="hover:text-amberMain transition">البراندات</a></li>
             <li><a href="#encyclopedia" class="hover:text-amberMain transition">موسوعة الأعطال</a></li>
@@ -883,11 +1059,11 @@
   </footer>
 
   <!-- ==================== شريط الأزرار السفلي الثابت للموبايل ==================== -->
-  <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-slateDark/95 backdrop-blur-md border-t border-slate-700 p-2.5 shadow-2xl">
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-slateDeep/95 backdrop-blur-md border-t border-slate-700 p-2.5 shadow-2xl">
     <div class="grid grid-cols-3 gap-2">
-      <a href="tel:01035604477" class="col-span-2 giant-phone-btn flex items-center justify-center gap-2 bg-amberMain active:bg-amberDark text-slateDark font-black py-3 rounded-xl text-base shadow">
+      <a href="tel:01035604477" class="col-span-2 giant-phone-btn flex items-center justify-center gap-2 bg-amberMain active:bg-amberDark text-slateDeep font-black py-3 rounded-xl text-base shadow">
         <i class="fa-solid fa-phone-volume phone-wiggle"></i>
-        <span dir="ltr">01035604477</span>
+        <span dir="ltr">اتصال: 01035604477</span>
       </a>
       <a id="bottom-wa-btn" href="#contact" target="_blank" rel="noopener" class="flex items-center justify-center gap-1.5 bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm shadow">
         <i class="fa-brands fa-whatsapp text-lg"></i>
@@ -914,10 +1090,10 @@
   <script>
     const MAIN_PHONE = '01035604477';
     const WA_INTL = '201035604477';
-    const WA_HOST = ['https://', 'wa', '.', 'me/'].join('');
+    const WA_BASE = ['https://', 'wa', '.', 'me/'].join('');
 
     function buildWaLink(message) {
-      return WA_HOST + WA_INTL + (message ? '?text=' + encodeURIComponent(message) : '');
+      return WA_BASE + WA_INTL + (message ? '?text=' + encodeURIComponent(message) : '');
     }
 
     // ربط أزرار الواتساب ديناميكياً
@@ -983,12 +1159,11 @@
     ];
 
     const GUIDES = [
-      { category: 'ثلاجات', icon: 'fa-temperature-low', title: 'قائمة فحص ضعف التبريد', tip: 'اترك مسافة تهوية 10 سم خلف الثلاجة، نظّف المكثف من الأتربة، ولا تضع طعاماً ساخناً داخلها مباشرةً.' },
-      { category: 'ديب فريزر', icon: 'fa-snowflake', title: 'لماذا لا يجمد الفريزر بكفاءة؟', tip: 'تأكد من عدم تكديس الأطعمة أمام فتحات الهواء، واختبر إغلاق جوان الباب بقطعة ورق للتأكد من إحكامه.' },
-      { category: 'غسالات', icon: 'fa-soap', title: 'كمية المسحوق المثالية', tip: 'زيادة المسحوق تسبب رغوة كثيفة تعيق الحساسات والطلمبة وتترك رواسب داخل الحلة؛ التزم بالكمية الموصى بها.' },
-      { category: 'غسالات أطباق', icon: 'fa-utensils', title: 'نظافة الفلاتر والملح', tip: 'أزل بقايا الطعام الكبيرة قبل الرص، ونظف الفلتر أسبوعياً، وراقب مؤشر الملح والزيت لضمان لمعان الأطباق.' },
-      { category: 'ميكروويف', icon: 'fa-radiation', title: 'إرشادات الأمان اليومية', tip: 'يُمنع وضع الأواني المعدنية أو الفويل داخل الميكروويف؛ استخدم أواني زجاجية أو مخصصة للميكروويف فقط.' },
-      { category: 'توفير الكهرباء', icon: 'fa-bolt', title: 'نصيحة عامة لحماية أجهزتك', tip: 'استخدم منظم جهد مناسب في المناطق التي تشهد تذبذباً في الكهرباء لحماية الكروت الإلكترونية والمواتير.' }
+      { category: 'ثلاجات', icon: 'fa-temperature-low', title: 'فحص التبريد وتهوية الثلاجة', tip: 'اترك مسافة تهوية 10 سم خلف الثلاجة، نظّف المكثف من الأتربة، ولا تضع طعاماً ساخناً داخلها مباشرةً.' },
+      { category: 'ديب فريزر', icon: 'fa-snowflake', title: 'منع تكون الثلج الكثيف في الديب فريزر', tip: 'تأكد من عدم تكديس الأطعمة أمام فتحات الهواء، واختبر إغلاق جوان الباب بقطعة ورق للتأكد من إحكامه.' },
+      { category: 'غسالات', icon: 'fa-soap', title: 'كمية المسحوق المثالية للغسالة', tip: 'زيادة المسحوق تسبب رغوة كثيفة تعيق الحساسات والطلمبة وتترك رواسب داخل الحلة؛ التزم بالكمية الموصى بها.' },
+      { category: 'غسالات أطباق', icon: 'fa-utensils', title: 'الرص الصحيح ونظافة الفلاتر', tip: 'أزل بقايا الطعام الكبيرة قبل الرص، ونظف الفلتر أسبوعياً، وراقب مؤشر الملح والزيت لضمان لمعان الأطباق.' },
+      { category: 'ميكروويف', icon: 'fa-radiation', title: 'إرشادات الأمان عند استخدام الميكروويف', tip: 'يُمنع وضع الأواني المعدنية أو الفويل داخل الميكروويف؛ استخدم أواني زجاجية أو مخصصة للميكروويف فقط.' }
     ];
 
     document.getElementById('year').textContent = new Date().getFullYear();
@@ -1034,7 +1209,7 @@
 
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'bg-slateMid/80 hover:bg-amberMain hover:text-slateDark border border-slate-600/70 hover:border-amberMain rounded-2xl py-3.5 px-2 text-sm font-extrabold transition flex flex-col items-center justify-center gap-1.5 shadow-sm';
+      card.className = 'bg-slateMid/80 hover:bg-amberMain hover:text-slateDeep border border-slate-600/70 hover:border-amberMain rounded-2xl py-3.5 px-2 text-sm font-extrabold transition flex flex-col items-center justify-center gap-1.5 shadow-sm';
       card.innerHTML = `<i class="fa-solid fa-wrench text-xs opacity-70"></i><span>${brand}</span>`;
       card.addEventListener('click', () => openBrandModal(brand));
       brandsGrid.appendChild(card);
@@ -1064,7 +1239,6 @@
     quickBrandSelect.addEventListener('change', updateQuickSelector);
     updateQuickSelector();
 
-    // النقر على الأجهزة المتحركة في الهيرو
     function selectAnimatedAppliance(applianceName, sectionId) {
       setQuickApplianceButton(applianceName);
       const sec = SECTIONS_DATA.find(s => s.id === sectionId);
@@ -1082,7 +1256,7 @@
     ERROR_CODES.forEach(item => {
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'px-3 py-1.5 rounded-full bg-white hover:bg-amberMain hover:text-slateDark border border-slate-200 text-xs font-bold text-slateDark transition shadow-sm';
+      chip.className = 'px-3 py-1.5 rounded-full bg-white hover:bg-amberMain hover:text-slateDeep border border-slate-200 text-xs font-bold text-slateDark transition shadow-sm';
       chip.textContent = `${item.code} (${item.device} ${item.brand})`;
       chip.addEventListener('click', () => {
         searchInput.value = item.code;
@@ -1147,7 +1321,7 @@
             <h3 class="text-2xl font-black text-slateDark">قسم صيانة ال${sec.name}</h3>
             <p class="text-slate-600 leading-relaxed text-sm sm:text-base">${sec.desc}</p>
             <div class="flex flex-wrap gap-2.5 pt-2">
-              <a href="tel:${MAIN_PHONE}" class="inline-flex items-center gap-2 bg-amberMain hover:bg-amberDark text-slateDark font-extrabold px-5 py-2.5 rounded-xl text-sm transition">
+              <a href="tel:${MAIN_PHONE}" class="inline-flex items-center gap-2 bg-amberMain hover:bg-amberDark text-slateDeep font-extrabold px-5 py-2.5 rounded-xl text-sm transition">
                 <i class="fa-solid fa-phone"></i> اطلب فني ${sec.name}
               </a>
               <a href="${buildWaLink('مرحباً، أريد صيانة ' + sec.name + ' في المنزل.')}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
@@ -1193,22 +1367,32 @@
     });
     renderSectionContent(SECTIONS_DATA[0]);
 
-    // الأدلة والنصائح
-    const guidesGrid = document.getElementById('guides-grid');
-    GUIDES.forEach(g => {
-      const card = document.createElement('div');
-      card.className = 'bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition';
-      card.innerHTML = `
-        <div class="flex items-center gap-3 mb-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amberDark flex items-center justify-center">
-            <i class="fa-solid ${g.icon}"></i>
+    // الأدلة والنصائح (Accordion)
+    const guidesAccordion = document.getElementById('guides-accordion');
+    GUIDES.forEach((g, idx) => {
+      const item = document.createElement('div');
+      item.className = 'accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden' + (idx === 0 ? ' open' : '');
+      item.innerHTML = `
+        <button type="button" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-right hover:bg-slate-50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amberDark flex items-center justify-center shrink-0">
+              <i class="fa-solid ${g.icon}"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-extrabold text-slate-500">${g.category}</div>
+              <div class="font-extrabold text-slateDark text-sm sm:text-base">${g.title}</div>
+            </div>
           </div>
-          <span class="text-xs font-extrabold text-slate-500">${g.category}</span>
+          <i class="accordion-icon fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+        </button>
+        <div class="accordion-content">
+          <div class="px-5 pb-4 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100">${g.tip}</div>
         </div>
-        <h3 class="font-extrabold text-slateDark text-base mb-2">${g.title}</h3>
-        <p class="text-sm text-slate-600 leading-relaxed">${g.tip}</p>
       `;
-      guidesGrid.appendChild(card);
+      item.querySelector('button').addEventListener('click', () => {
+        item.classList.toggle('open');
+      });
+      guidesAccordion.appendChild(item);
     });
 
     // إدارة النوافذ المنبثقة (Modals)
@@ -1248,7 +1432,7 @@
           </div>
         `,
         `
-          <a href="tel:${MAIN_PHONE}" class="flex-1 text-center bg-amberMain hover:bg-amberDark text-slateDark font-extrabold py-2.5 rounded-xl text-sm">اتصل بنا</a>
+          <a href="tel:${MAIN_PHONE}" class="flex-1 text-center bg-amberMain hover:bg-amberDark text-slateDeep font-extrabold py-2.5 rounded-xl text-sm">اتصل بنا</a>
           <a href="${buildWaLink(waMsg)}" target="_blank" rel="noopener" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">إرسال على واتساب</a>
         `
       );
@@ -1263,7 +1447,7 @@
           <p class="text-xs text-slate-500 bg-slate-100 p-3 rounded-xl">ملحوظة: الدولية لخدمة عملاء الصيانة ليست الشركة المصنعة أو الوكيل الرسمي لـ ${brand}، واسم البراند يُذكر لتوضيح الأجهزة التي نصلحها فقط.</p>
         `,
         `
-          <a href="tel:${MAIN_PHONE}" class="flex-1 text-center bg-amberMain hover:bg-amberDark text-slateDark font-extrabold py-2.5 rounded-xl text-sm">اتصل الآن: ${MAIN_PHONE}</a>
+          <a href="tel:${MAIN_PHONE}" class="flex-1 text-center bg-amberMain hover:bg-amberDark text-slateDeep font-extrabold py-2.5 rounded-xl text-sm">اتصل الآن: ${MAIN_PHONE}</a>
           <a href="${buildWaLink(waMsg)}" target="_blank" rel="noopener" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">واتساب</a>
         `
       );
@@ -1310,4 +1494,3 @@
   </script>
 </body>
 </html>
-```
